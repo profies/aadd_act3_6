@@ -2,7 +2,6 @@ package org.lapaloma.aadd.cine.dao.hbnt;
 
 import java.util.List;
 
-import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.MutationQuery;
@@ -57,26 +56,34 @@ public class PeliculaDaoHibernate implements IPeliculaDAO {
 	@Override
 	public void crearEntidad(Pelicula entidad) {
 		Transaction transaccion = null;
-
-		// try con recursos "cerrables": Connection, Statement
-		try (Session sesion = GestorSesionesHibernate.getSession();) {
+		Session sesion = null;
+		
+		try {
+			sesion = GestorSesionesHibernate.getSession();
 			transaccion = sesion.beginTransaction();
 
 			sesion.persist(entidad);
 
 			transaccion.commit();
-		} catch (HibernateException e) {
-			transaccion.rollback();
+		}  catch (Exception e) {
+			if (transaccion != null && transaccion.isActive()) {
+				transaccion.rollback();
+			}
 			e.printStackTrace();
+		} finally {
+			if (sesion != null) {
+				sesion.close();
+			}
 		}
 	}
 
 	@Override
 	public void actualizarEntidad(Pelicula entidad) {
 		Transaction transaccion = null;
-
-		// try con recursos "cerrables": Session
-		try (Session sesion = GestorSesionesHibernate.getSession();) {
+		Session sesion = null;
+		
+		try {
+			sesion = GestorSesionesHibernate.getSession();
 			transaccion = sesion.beginTransaction();
 
 			if (!sesion.contains(entidad))
@@ -84,16 +91,24 @@ public class PeliculaDaoHibernate implements IPeliculaDAO {
 
 			transaccion.commit();
 		} catch (Exception e) {
-			transaccion.rollback();
+			if (transaccion != null && transaccion.isActive()) {
+				transaccion.rollback();
+			}
 			e.printStackTrace();
+		} finally {
+			if (sesion != null) {
+				sesion.close();
+			}
 		}
 	}
 
 	@Override
 	public void borrarEntidadPorClave(Integer clave) {
 		Transaction transaccion = null;
-
-		try (Session sesion = GestorSesionesHibernate.getSession();) {
+		Session sesion = null;
+		
+		try {
+			sesion = GestorSesionesHibernate.getSession();
 			transaccion = sesion.beginTransaction();
 
 			// Borrado de Actor
@@ -101,9 +116,15 @@ public class PeliculaDaoHibernate implements IPeliculaDAO {
 			sesion.remove(actor);
 
 			transaccion.commit();
-		} catch (HibernateException e) {
-			transaccion.rollback();
+		}  catch (Exception e) {
+			if (transaccion != null && transaccion.isActive()) {
+				transaccion.rollback();
+			}
 			e.printStackTrace();
+		} finally {
+			if (sesion != null) {
+				sesion.close();
+			}
 		}
 	}
 

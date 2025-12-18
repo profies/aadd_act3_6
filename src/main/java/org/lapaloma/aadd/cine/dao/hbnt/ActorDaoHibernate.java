@@ -2,7 +2,6 @@ package org.lapaloma.aadd.cine.dao.hbnt;
 
 import java.util.List;
 
-import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.MutationQuery;
@@ -56,43 +55,59 @@ public class ActorDaoHibernate implements IActorDAO {
 	@Override
 	public void crearEntidad(Actor entidad) {
 		Transaction transaccion = null;
-
-		// try con recursos "cerrables": Connection, Statement
-		try (Session sesion = GestorSesionesHibernate.getSession();) {
+		Session sesion = null;
+		
+		try {
+			sesion = GestorSesionesHibernate.getSession();
 			transaccion = sesion.beginTransaction();
 
 			sesion.persist(entidad);
 
 			transaccion.commit();
-		} catch (HibernateException e) {
-			transaccion.rollback();
+		}  catch (Exception e) {
+			if (transaccion != null && transaccion.isActive()) {
+				transaccion.rollback();
+			}
 			e.printStackTrace();
+		} finally {
+			if (sesion != null) {
+				sesion.close();
+			}
 		}
 	}
 
 	@Override
 	public void actualizarEntidad(Actor entidad) {
 		Transaction transaccion = null;
-
-		// try con recursos "cerrables": Session
-		try (Session sesion = GestorSesionesHibernate.getSession();) {
+		Session sesion = null;
+		
+		try {
+			sesion = GestorSesionesHibernate.getSession();
 			transaccion = sesion.beginTransaction();
 
 			if (!sesion.contains(entidad))
 				sesion.merge(entidad);
 
 			transaccion.commit();
-		} catch (Exception e) {
-			transaccion.rollback();
+		}  catch (Exception e) {
+			if (transaccion != null && transaccion.isActive()) {
+				transaccion.rollback();
+			}
 			e.printStackTrace();
+		} finally {
+			if (sesion != null) {
+				sesion.close();
+			}
 		}
 	}
 
 	@Override
 	public void borrarEntidadPorClave(Integer clave) {
 		Transaction transaccion = null;
-
-		try (Session sesion = GestorSesionesHibernate.getSession();) {
+		Session sesion = null;
+		
+		try {
+			sesion = GestorSesionesHibernate.getSession();
 			transaccion = sesion.beginTransaction();
 
 			// Borrado de Actor
@@ -100,9 +115,15 @@ public class ActorDaoHibernate implements IActorDAO {
 			sesion.remove(actor);
 
 			transaccion.commit();
-		} catch (HibernateException e) {
-			transaccion.rollback();
+		} catch (Exception e) {
+			if (transaccion != null && transaccion.isActive()) {
+				transaccion.rollback();
+			}
 			e.printStackTrace();
+		} finally {
+			if (sesion != null) {
+				sesion.close();
+			}
 		}
 	}
 
